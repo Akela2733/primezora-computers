@@ -40,12 +40,16 @@ export function ScrollMotion() {
     const revealSelector = "[data-motion-reveal], main > section";
     const observeRevealElements = (node: ParentNode) => {
       if (node instanceof HTMLElement && node.matches(revealSelector)) {
-        node.dataset.motionReveal = "";
+        if (!node.hasAttribute("data-motion-reveal")) {
+          node.dataset.motionReveal = "rise";
+        }
         observeElement(node);
       }
 
       node.querySelectorAll<HTMLElement>(revealSelector).forEach((element) => {
-        element.dataset.motionReveal = "";
+        if (!element.hasAttribute("data-motion-reveal")) {
+          element.dataset.motionReveal = "rise";
+        }
         observeElement(element);
       });
     };
@@ -102,6 +106,8 @@ export function PointerTilt() {
       const bounds = card.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / bounds.width - 0.5;
       const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      card.style.setProperty("--card-glow-x", `${(x + 0.5) * 100}%`);
+      card.style.setProperty("--card-glow-y", `${(y + 0.5) * 100}%`);
       card.style.setProperty("--card-tilt-x", `${y * -5}deg`);
       card.style.setProperty("--card-tilt-y", `${x * 6}deg`);
     };

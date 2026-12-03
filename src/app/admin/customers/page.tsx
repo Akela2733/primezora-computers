@@ -1,7 +1,5 @@
-import { requireAdminPage } from "@/lib/admin-auth";
-import CustomersClient from "./CustomersClient";
+import AdminDemoApp from "../AdminDemoApp";
 
-export default async function AdminCustomersPage() {
-  await requireAdminPage("/admin/customers");
-  return <CustomersClient />;
-}
+export default function AdminCustomersPage() {
+  return <AdminDemoApp />;
+}

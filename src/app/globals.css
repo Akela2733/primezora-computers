@@ -66,8 +66,7 @@ button {
   font-family: var(--font-display), sans-serif;
 }
 
-.primezora-button,
-button[type="submit"] {
+.primezora-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -86,14 +85,12 @@ button[type="submit"] {
   transition: transform 180ms ease, filter 180ms ease, background 180ms ease;
 }
 
-.primezora-button:hover,
-button[type="submit"]:hover:not(:disabled) {
+.primezora-button:hover:not(:disabled) {
   background: #fb923c;
   filter: brightness(1.04);
 }
 
-.primezora-button:focus-visible,
-button[type="submit"]:focus-visible {
+.primezora-button:focus-visible {
   outline: 2px solid rgba(249, 115, 22, 0.9);
   outline-offset: 3px;
 }
@@ -110,13 +107,11 @@ button[type="submit"]:focus-visible {
   flex-shrink: 0;
 }
 
-.primezora-button[disabled],
-button[type="submit"]:disabled {
+.primezora-button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-button[type="submit"]::after,
 .primezora-button:not(:has(.primezora-button__icon))::after {
   display: inline-flex;
   width: 1.8rem;
@@ -314,6 +309,60 @@ body:has(main[data-page="customer-auth"]) > footer {
   }
 }
 
+.storefront-route-motion {
+  position: relative;
+  isolation: isolate;
+  animation: storefront-route-arrive 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.storefront-route-motion__scan {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 1px;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent, #f97316 25%, #fff1df 52%, #f97316 76%, transparent);
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.55);
+  animation: storefront-route-scan 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes storefront-route-arrive {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.997;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes storefront-route-scan {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  78% {
+    opacity: 0.72;
+    transform: scaleX(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
 .brand-marquee-track {
   animation: brand-marquee 32s linear infinite;
 }
@@ -338,6 +387,9 @@ body:has(main[data-page="customer-auth"]) > footer {
   transition:
     opacity 750ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--motion-delay, 0ms),
     translate 850ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--motion-delay, 0ms),
+    scale 850ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--motion-delay, 0ms),
+    rotate 850ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--motion-delay, 0ms),
+    clip-path 850ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--motion-delay, 0ms),
     filter 750ms ease var(--motion-delay, 0ms),
     transform 300ms ease,
     border-color 300ms ease;
@@ -353,6 +405,35 @@ html[data-motion-ready="true"] [data-motion-reveal][data-motion-visible="true"] 
   opacity: 1;
   translate: 0 0;
   filter: blur(0);
+}
+
+html[data-motion-ready="true"] [data-motion-reveal="cinematic"]:not([data-motion-visible="true"]) {
+  clip-path: inset(0 0 9% 0);
+}
+
+html[data-motion-ready="true"] [data-motion-reveal="cinematic"][data-motion-visible="true"] {
+  clip-path: inset(0);
+}
+
+html[data-motion-ready="true"] [data-motion-reveal="card"]:not([data-motion-visible="true"]) {
+  scale: 0.94;
+  rotate: x 4deg;
+  transform-origin: center bottom;
+}
+
+html[data-motion-ready="true"] [data-motion-reveal="card"][data-motion-visible="true"] {
+  scale: 1;
+  rotate: none;
+}
+
+html[data-motion-ready="true"] [data-motion-reveal="gallery"]:not([data-motion-visible="true"]) {
+  clip-path: inset(0 0 0 6%);
+  scale: 0.97;
+}
+
+html[data-motion-ready="true"] [data-motion-reveal="gallery"][data-motion-visible="true"] {
+  clip-path: inset(0);
+  scale: 1;
 }
 
 @keyframes home-hero-parallax {
@@ -536,6 +617,23 @@ html[data-motion-ready="true"] [data-motion-reveal][data-motion-visible="true"] 
     box-shadow 450ms ease;
 }
 
+.product-card::before,
+.tilt-card::before {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--card-glow-x, 50%) var(--card-glow-y, 50%),
+    rgba(249, 115, 22, 0.14),
+    transparent 68%
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
 .tilt-card {
   --card-tilt-x: 0deg;
   --card-tilt-y: 0deg;
@@ -551,6 +649,11 @@ html[data-motion-ready="true"] [data-motion-reveal][data-motion-visible="true"] 
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .product-card:hover::before,
+  .tilt-card:hover::before {
+    opacity: 1;
+  }
+
   .product-card:hover {
     transform:
       perspective(1000px)
@@ -570,6 +673,28 @@ html[data-motion-ready="true"] [data-motion-reveal][data-motion-visible="true"] 
       scale(1.015);
     box-shadow: 0 20px 42px rgba(0, 0, 0, 0.32), 0 0 24px rgba(249, 115, 22, 0.1);
   }
+}
+
+@keyframes primezora-gallery-focus {
+  0% {
+    opacity: 0.25;
+    scale: 0.92;
+    filter: blur(7px) brightness(1.15);
+  }
+
+  70% {
+    opacity: 1;
+    scale: 1.015;
+    filter: blur(0) brightness(1);
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+.product-gallery-image {
+  animation: primezora-gallery-focus 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .home-hero-copy > * {
@@ -603,6 +728,11 @@ html[data-motion-ready="true"] [data-motion-reveal][data-motion-visible="true"] 
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .storefront-route-motion,
+  .storefront-route-motion__scan {
+    animation: none !important;
+  }
+
   html {
     scroll-behavior: auto;
   }
@@ -620,6 +750,9 @@ html[data-motion-ready="true"] [data-motion-reveal][data-motion-visible="true"] 
   [data-motion-reveal] {
     opacity: 1 !important;
     translate: none !important;
+    scale: 1 !important;
+    rotate: none !important;
+    clip-path: none !important;
     filter: none !important;
     transition: none !important;
   }
@@ -638,9 +771,18 @@ html[data-motion-ready="true"] [data-motion-reveal][data-motion-visible="true"] 
     will-change: auto;
   }
 
+  .product-card::before,
+  .tilt-card::before {
+    display: none;
+  }
+
   .tilt-card {
     transform: none !important;
     transition: none !important;
+  }
+
+  .product-gallery-image {
+    animation: none;
   }
 
   .brand-marquee-track {

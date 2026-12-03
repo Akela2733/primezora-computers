@@ -1,1 +1,5 @@
-export { default, metadata } from "../forgot/page";
+import AdminDemoApp from "../AdminDemoApp";
+
+export default function AdminForgotPasswordPage() {
+  return <AdminDemoApp />;
+}

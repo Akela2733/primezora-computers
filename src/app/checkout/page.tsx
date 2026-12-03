@@ -16,10 +16,11 @@ import {
   Truck,
   UserRound,
 } from "lucide-react";
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useState } from "react";
 
 import { useCart } from "@/context/CartContext";
 import { DELIVERY_FEE } from "@/lib/payment";
+import { DEMO_STATE, DEMO_STORAGE_KEY } from "@/lib/demo-store";
 
 import type {
   CustomerDetails,
@@ -28,20 +29,6 @@ import type {
 } from "@/types/order";
 
 type FormData = CustomerDetails;
-
-type CreateOrderResponse = {
-  error?: string;
-  payment?: {
-    redirectUrl?: string | null;
-    checkoutFields?: Record<string, string> | null;
-  };
-  order?: {
-    id: string;
-    orderNumber: string;
-    total: number;
-    status: string;
-  };
-};
 
 const initialFormData: FormData = {
   firstName: "",
@@ -56,9 +43,6 @@ const initialFormData: FormData = {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const checkoutAttempt = useRef<{ requestBody: string; key: string } | null>(
-    null
-  );
 
   const {
     items,
@@ -77,9 +61,6 @@ export default function CheckoutPage() {
 
   const [error, setError] =
     useState("");
-
-  const [authenticationRequired, setAuthenticationRequired] =
-    useState(false);
 
   const [isSubmitting, setIsSubmitting] =
     useState(false);
@@ -108,8 +89,6 @@ export default function CheckoutPage() {
     event.preventDefault();
 
     setError("");
-    setAuthenticationRequired(false);
-
     if (items.length === 0) {
       setError(
         "Your cart is empty. Please add products before checkout."
@@ -152,81 +131,45 @@ export default function CheckoutPage() {
       return;
     }
 
-    setIsSubmitting(true);
-
     try {
-      const requestBody = JSON.stringify({
-        customer: {
-          firstName: formData.firstName.trim(),
-          lastName: formData.lastName.trim(),
-          phone: formData.phone.trim(),
-          email: formData.email.trim(),
-          address:
-            deliveryMethod === "delivery"
-              ? formData.address.trim()
-              : "",
-          city:
-            deliveryMethod === "delivery"
-              ? formData.city.trim()
-              : "",
-          district:
-            deliveryMethod === "delivery"
-              ? formData.district.trim()
-              : "",
-          postalCode:
-            deliveryMethod === "delivery"
-              ? formData.postalCode.trim()
-              : "",
-        },
-        items: items.map((item) => ({
-          productId: item.product.id,
-          quantity: item.quantity,
-        })),
-        deliveryMethod,
-        paymentMethod,
-      });
-
-      if (checkoutAttempt.current?.requestBody !== requestBody) {
-        checkoutAttempt.current = {
-          requestBody,
-          key: crypto.randomUUID(),
-        };
-      }
-
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": checkoutAttempt.current.key,
-        },
-        body: requestBody,
-      });
-
-      const data =
-        (await response.json()) as CreateOrderResponse;
-
-      if (response.status === 401) {
-        setAuthenticationRequired(true);
-        setIsSubmitting(false);
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Failed to place your order."
-        );
-      }
-
-      if (!data.order?.id || !data.order.orderNumber) {
-        throw new Error("The order was created but its confirmation could not be loaded.");
-      }
+      setIsSubmitting(true);
+      const customerName = `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim();
+      const orderNumber = `PZ-${Date.now().toString().slice(-8)}`;
+      const order = {
+        id: `demo-order-${Date.now()}`,
+        orderNumber,
+        customerName,
+        customerEmail: formData.email.trim() || "demo@example.test",
+        total,
+        paymentMethod:
+          paymentMethod === "cod"
+            ? "Cash on Delivery"
+            : paymentMethod === "bank"
+              ? "Bank Transfer"
+              : "Card",
+        paymentStatus: "PENDING",
+        status: "PENDING",
+        createdAt: new Date().toISOString(),
+      };
+      const stored = window.localStorage.getItem(DEMO_STORAGE_KEY);
+      const parsed: unknown = stored ? JSON.parse(stored) : DEMO_STATE;
+      const current =
+        parsed && typeof parsed === "object" && "orders" in parsed &&
+        Array.isArray(parsed.orders)
+          ? (parsed as typeof DEMO_STATE)
+          : DEMO_STATE;
+      window.localStorage.setItem(
+        DEMO_STORAGE_KEY,
+        JSON.stringify({
+          ...current,
+          orders: [order, ...current.orders],
+        })
+      );
 
       clearCart();
 
       router.push(
-        `/order-success?order=${encodeURIComponent(
-          data.order.orderNumber
-        )}`
+        `/order-success?order=${encodeURIComponent(orderNumber)}`
       );
     } catch (error) {
       console.error(
@@ -642,25 +585,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* Error */}
-            {authenticationRequired ? (
-              <div className="rounded-lg border border-orange-500/25 bg-orange-500/[0.06] px-5 py-4 text-xs leading-6 text-orange-300">
-                <p>Your session expired. Sign in to place your order; your cart is still saved.</p>
-                <div className="mt-3 flex flex-wrap gap-4">
-                  <Link
-                    href="/login?next=%2Fcheckout"
-                    className="font-semibold text-orange-300 underline underline-offset-4 hover:text-orange-200"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    href="/register?next=%2Fcheckout"
-                    className="font-semibold text-orange-300 underline underline-offset-4 hover:text-orange-200"
-                  >
-                    Create an account
-                  </Link>
-                </div>
-              </div>
-            ) : error ? (
+            {error ? (
               <div className="rounded-lg border border-red-500/20 bg-red-500/[0.06] px-5 py-4 text-xs leading-6 text-red-300">
                 {error}
               </div>

@@ -18,7 +18,7 @@ export async function Hero() {
   let characterIndex = 0;
 
   return (
-    <section data-motion-reveal className="relative isolate overflow-hidden bg-[#030505] text-white/90">
+    <section data-motion-reveal="cinematic" className="relative isolate overflow-hidden bg-[#030505] text-white/90">
       <div
         aria-hidden="true"
         className="home-hero-parallax absolute inset-0 -z-20 bg-cover bg-[58%_center] md:bg-center"

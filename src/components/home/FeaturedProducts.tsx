@@ -1,23 +1,13 @@
-import { prisma } from "@/lib/prisma";
-import { toProductView } from "@/lib/product-view";
-import { addCustomerReviewSummaries } from "@/lib/product-review-summary";
 import { getStorefrontContent } from "@/lib/storefront-content";
+import { DEMO_PRODUCTS_SEED } from "@/lib/demo-store";
 import FeaturedProductsTrack from "./FeaturedProductsTrack";
 
 export async function FeaturedProducts() {
-  const [productRecords, content] = await Promise.all([
-    prisma.product.findMany({
-      where: { featured: true },
-      orderBy: { createdAt: "desc" },
-    }),
-    getStorefrontContent(),
-  ]);
-
-  if (!content) return null;
+  const [content] = await Promise.all([getStorefrontContent()]);
 
   return (
     <FeaturedProductsTrack
-      products={(await addCustomerReviewSummaries(productRecords)).map(toProductView)}
+      products={DEMO_PRODUCTS_SEED.filter((product) => product.featured)}
       content={content.home.featured}
     />
   );

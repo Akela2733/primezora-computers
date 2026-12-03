@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import type { Product } from "@/types/product";
+import { DEMO_PRODUCTS_SEED } from "@/lib/demo-store";
 import {
   reconcileCartItems,
   type CartAvailability,
@@ -74,35 +75,13 @@ export function CartProvider({
     async (productIds: string[]): Promise<CartAvailability[] | null> => {
       if (productIds.length === 0) return [];
 
-      try {
-        const availability: CartAvailability[] = [];
-        for (let index = 0; index < productIds.length; index += 100) {
-          const response = await fetch("/api/products/availability", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            cache: "no-store",
-            body: JSON.stringify({ productIds: productIds.slice(index, index + 100) }),
-          });
-          if (!response.ok) {
-            throw new Error(
-              `Availability check failed with status ${response.status}.`
-            );
-          }
-
-          const data = (await response.json()) as {
-            success?: boolean;
-            products?: CartAvailability[];
-          };
-          if (!data.success || !Array.isArray(data.products)) {
-            throw new Error("Availability check returned an invalid response.");
-          }
-          availability.push(...data.products);
-        }
-        return availability;
-      } catch (error) {
-        console.error("Failed to refresh Primezora cart availability:", error);
-        return null;
-      }
+      const byId = new Map(DEMO_PRODUCTS_SEED.map((product) => [product.id, product]));
+      return productIds.flatMap((id) => {
+        const product = byId.get(id);
+        return product
+          ? [{ id, inStock: product.inStock, stockQuantity: product.stockQuantity ?? 0, product }]
+          : [];
+      }) satisfies CartAvailability[];
     },
     []
   );

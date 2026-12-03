@@ -1,7 +1,5 @@
-import { redirect } from "next/navigation";
+import AdminDemoApp from "../AdminDemoApp";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminRegisterPage() {
-  redirect("/admin/login");
+export default function AdminRegisterPage() {
+  return <AdminDemoApp />;
 }
