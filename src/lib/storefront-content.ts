@@ -1,7 +1,4 @@
-import "server-only";
-
-import { cache } from "react";
-import { prisma } from "@/lib/prisma";
+import demoStorefrontData from "@/data/demo-storefront.json";
 
 export type ContentLink = {
   label: string;
@@ -475,50 +472,37 @@ function isSafeImageUrl(value: string): boolean {
   );
 }
 
-export const getStorefrontContent = cache(async () => {
-  try {
-    const record = await prisma.storefrontContent.findUnique({
-      where: { key: "storefront" },
-      select: { content: true },
-    });
+const storefrontContent = demoStorefrontData as StorefrontContent;
 
-    if (!record) return null;
-    if (!isStorefrontContent(record.content)) {
-      throw new Error("Storefront content in the database has an invalid shape.");
-    }
-
-    return {
-      ...record.content,
-      contact: {
-        ...record.content.contact,
-        phone: BUSINESS_CONTACT.phone,
-        email: BUSINESS_CONTACT.email,
-        address: BUSINESS_CONTACT.address,
-      },
-      footer: {
-        ...record.content.footer,
-        phone: BUSINESS_CONTACT.phone,
-        phoneHref: BUSINESS_CONTACT.phoneHref,
-        email: BUSINESS_CONTACT.email,
-        emailHref: BUSINESS_CONTACT.emailHref,
-        address: BUSINESS_CONTACT.address,
-        addressHref: BUSINESS_CONTACT.addressHref,
-        socials: record.content.footer.socials.map((social) => {
-          if (social.icon === "Facebook") {
-            return { ...social, href: BUSINESS_CONTACT.facebookHref };
-          }
-          if (social.icon === "WhatsApp") {
-            return { ...social, href: BUSINESS_CONTACT.whatsappHref };
-          }
-          if (social.icon === "Email") {
-            return { ...social, href: BUSINESS_CONTACT.emailHref };
-          }
-          return social;
-        }),
-      },
-    };
-  } catch (error) {
-    console.error("Storefront content unavailable; using empty fallback.", error);
-    return null;
-  }
-});
+export async function getStorefrontContent(): Promise<StorefrontContent> {
+  return {
+    ...storefrontContent,
+    contact: {
+      ...storefrontContent.contact,
+      phone: BUSINESS_CONTACT.phone,
+      email: BUSINESS_CONTACT.email,
+      address: BUSINESS_CONTACT.address,
+    },
+    footer: {
+      ...storefrontContent.footer,
+      phone: BUSINESS_CONTACT.phone,
+      phoneHref: BUSINESS_CONTACT.phoneHref,
+      email: BUSINESS_CONTACT.email,
+      emailHref: BUSINESS_CONTACT.emailHref,
+      address: BUSINESS_CONTACT.address,
+      addressHref: BUSINESS_CONTACT.addressHref,
+      socials: storefrontContent.footer.socials.map((social) => {
+        if (social.icon === "Facebook") {
+          return { ...social, href: BUSINESS_CONTACT.facebookHref };
+        }
+        if (social.icon === "WhatsApp") {
+          return { ...social, href: BUSINESS_CONTACT.whatsappHref };
+        }
+        if (social.icon === "Email") {
+          return { ...social, href: BUSINESS_CONTACT.emailHref };
+        }
+        return social;
+      }),
+    },
+  };
+}

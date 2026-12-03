@@ -48,6 +48,8 @@ export function ProductCard({
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    event.currentTarget.style.setProperty("--card-glow-x", `${(x + 0.5) * 100}%`);
+    event.currentTarget.style.setProperty("--card-glow-y", `${(y + 0.5) * 100}%`);
     event.currentTarget.style.setProperty("--card-tilt-x", `${y * -5}deg`);
     event.currentTarget.style.setProperty("--card-tilt-y", `${x * 6}deg`);
   };
@@ -94,7 +96,7 @@ export function ProductCard({
 
   return (
     <article
-      data-motion-reveal
+      data-motion-reveal="card"
       onPointerMove={handleCardPointerMove}
       onPointerLeave={resetCardTilt}
       className="product-card group relative flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-white/10 bg-[#050707] hover:border-amber-600/50"

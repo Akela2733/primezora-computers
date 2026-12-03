@@ -14,13 +14,17 @@ import {
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
-import { NotificationBell } from "@/components/layout/NotificationBell";
 import { useCart } from "@/context/CartContext";
 import type { CatalogCategory } from "@/lib/categories";
 import type { StorefrontContent } from "@/lib/storefront-content";
+import {
+  ProductSearchInput,
+  type SearchSuggestion,
+} from "@/components/search/ProductSearchInput";
 
 type HeaderProps = {
   categories: Pick<CatalogCategory, "id" | "name" | "slug">[];
+  searchProducts: SearchSuggestion[];
   brand: StorefrontContent["brand"] | null;
   navigation: StorefrontContent["navigation"] | null;
   searchPlaceholder: string;
@@ -29,6 +33,7 @@ type HeaderProps = {
 
 export function Header({
   categories,
+  searchProducts,
   brand,
   navigation,
   searchPlaceholder,
@@ -204,8 +209,6 @@ export function Header({
 
             {/* Account */}
 
-            <NotificationBell hasCustomerSession={hasCustomerSession} />
-
             <Link
               href="/account"
               className="
@@ -346,13 +349,10 @@ export function Header({
                 "
               />
 
-              <input
-                type="search"
-                name="q"
+              <ProductSearchInput
+                products={searchProducts}
                 placeholder={searchPlaceholder}
-                aria-label={searchPlaceholder}
-                autoComplete="off"
-                className="
+                inputClassName="
                   h-10
                   w-full
                   rounded-lg
@@ -499,6 +499,7 @@ function NavLink({
     <Link
       href={href}
       className="
+        group relative
         font-display
         text-[9px]
         font-semibold
@@ -509,6 +510,19 @@ function NavLink({
         transition
 
         hover:text-white/90
+        after:absolute
+        after:-bottom-1
+        after:left-0
+        after:h-px
+        after:w-full
+        after:origin-left
+        after:scale-x-0
+        after:bg-gradient-to-r
+        after:from-orange-500
+        after:to-amber-300
+        after:transition-transform
+        after:duration-300
+        hover:after:scale-x-100
       "
     >
       {label}

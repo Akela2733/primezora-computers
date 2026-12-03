@@ -1,4 +1,3 @@
-import { prisma } from "@/lib/prisma";
 import {
   SiAmd,
   SiAsus,
@@ -18,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getStorefrontContent } from "@/lib/storefront-content";
+import { DEMO_PRODUCTS_SEED } from "@/lib/demo-store";
 
 const brandLogos: Record<string, IconType> = {
   amd: SiAmd,
@@ -87,28 +87,13 @@ function BrandGroup({
 }
 
 export async function TrustedBrands() {
-  const [brandRecords, content] = await Promise.all([
-    prisma.product.findMany({
-      where: {
-        NOT: {
-          slug: { startsWith: "test-only-" },
-        },
-      },
-      distinct: ["brand"],
-      select: { brand: true },
-      orderBy: { brand: "asc" },
-    }),
-    getStorefrontContent(),
-  ]);
-
-  if (!content) return null;
-
   const brands = [
     ...new Set([
-      ...brandRecords.map(({ brand }) => brand),
+      ...DEMO_PRODUCTS_SEED.map(({ brand }) => brand),
       ...featuredBrands,
     ]),
   ];
+  const content = await getStorefrontContent();
   const benefits = content.home.hero.benefits;
 
   return (

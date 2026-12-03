@@ -179,7 +179,7 @@ export default function ShopClient({
   return (
     <main className="min-h-screen bg-[#030505] text-white/90">
       <div className="mx-auto grid max-w-[1600px] gap-4 px-4 py-5 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-5 lg:px-8">
-        <aside className="space-y-5 border border-white/10 bg-[#050707] p-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="order-2 space-y-5 border border-white/10 bg-[#050707] p-4 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24 lg:self-start">
           <label className="flex h-10 items-center gap-2 border border-white/10 bg-black/30 px-3">
             <Search size={14} className="shrink-0 text-orange-500" />
             <input
@@ -363,47 +363,44 @@ export default function ShopClient({
           )}
         </aside>
 
-        <div className="min-w-0 space-y-7">
-          <section className="relative isolate min-h-[310px] overflow-hidden rounded-md border border-white/10 sm:min-h-[360px] lg:min-h-[400px]">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 bg-[#050708] bg-cover bg-center"
-              style={{
-                backgroundImage:
-                  'url("/banners/hero%20section%20background%20image.png")',
-              }}
-            />
-            <div className="absolute inset-0 -z-0 bg-linear-to-r from-[#030505]/95 via-[#030505]/70 to-[#030505]/10" />
-            <div className="relative flex min-h-[310px] max-w-2xl flex-col items-start justify-center p-6 sm:min-h-[360px] sm:p-9 lg:min-h-[400px] lg:p-12">
-              <p className="font-display text-[9px] font-bold uppercase tracking-[0.24em] text-orange-400">
-                {content.eyebrow}
-              </p>
-              <h1 className="mt-3 font-display text-3xl font-bold uppercase leading-[1.04] tracking-tight text-white sm:text-5xl">
-                {content.titleLines.map((line, index) => (
-                  <span key={`${index}-${line}`}>
-                    {line}
-                    {index < content.titleLines.length - 1 && <br />}
-                  </span>
-                ))}
-              </h1>
-              <p className="mt-4 max-w-lg text-xs leading-5 text-white/70 sm:text-sm sm:leading-6">
-                {content.description}
-              </p>
-              <a
-                href="#shop-products"
-                className="primezora-button mt-5"
-              >
-                <span>{hero.actionLabel}</span>
-                <span className="primezora-button__icon">
-                  <ArrowRight size={13} />
+        <section className="order-1 relative isolate min-h-[310px] overflow-hidden rounded-md border border-white/10 lg:order-none lg:col-start-2 lg:row-start-1 lg:self-start sm:min-h-[360px] lg:min-h-[400px]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-[#050708] bg-cover bg-center"
+            style={{
+              backgroundImage:
+                'url("/banners/hero%20section%20background%20image.png")',
+            }}
+          />
+          <div className="absolute inset-0 -z-0 bg-linear-to-r from-[#030505]/95 via-[#030505]/70 to-[#030505]/10" />
+          <div className="relative flex min-h-[310px] max-w-2xl flex-col items-start justify-center p-6 sm:min-h-[360px] sm:p-9 lg:min-h-[400px] lg:p-12">
+            <p className="font-display text-[9px] font-bold uppercase tracking-[0.24em] text-orange-400">
+              {content.eyebrow}
+            </p>
+            <h1 className="mt-3 font-display text-3xl font-bold uppercase leading-[1.04] tracking-tight text-white sm:text-5xl">
+              {content.titleLines.map((line, index) => (
+                <span key={`${index}-${line}`}>
+                  {line}
+                  {index < content.titleLines.length - 1 && <br />}
                 </span>
-              </a>
-            </div>
-            <div className="absolute bottom-3 right-4 rounded-sm bg-black/45 px-2 py-1 text-[8px] text-white/70">
-              {products.length} {content.countLabel}
-            </div>
-          </section>
+              ))}
+            </h1>
+            <p className="mt-4 max-w-lg text-xs leading-5 text-white/70 sm:text-sm sm:leading-6">
+              {content.description}
+            </p>
+            <a href="#shop-products" className="primezora-button mt-5">
+              <span>{hero.actionLabel}</span>
+              <span className="primezora-button__icon">
+                <ArrowRight size={13} />
+              </span>
+            </a>
+          </div>
+          <div className="absolute bottom-3 right-4 rounded-sm bg-black/45 px-2 py-1 text-[8px] text-white/70">
+            {products.length} {content.countLabel}
+          </div>
+        </section>
 
+        <div className="order-3 min-w-0 space-y-7 lg:order-none lg:col-start-2 lg:row-start-2">
           {hero.benefits.length > 0 && (
             <div className="grid grid-cols-1 divide-y divide-white/10 border-y border-white/10 bg-white/[0.015] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {hero.benefits.map((benefit) => {
@@ -460,7 +457,7 @@ export default function ShopClient({
                     type="button"
                     onClick={() => setCategory(item.id)}
                     aria-pressed={category === item.id}
-                    className={`group relative isolate flex h-32 items-end overflow-hidden rounded-sm border bg-[#070a0b] p-3 text-left transition hover:-translate-y-0.5 hover:border-orange-500/60 sm:h-36 ${
+                    className={`group relative isolate flex h-44 items-end overflow-hidden rounded-sm border bg-[#070a0b] p-3 text-left transition hover:-translate-y-0.5 hover:border-orange-500/60 sm:h-52 ${
                       category === item.id
                         ? "border-orange-500/70"
                         : "border-white/10"
@@ -512,8 +509,8 @@ export default function ShopClient({
                   )}
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1" role="tablist" aria-label="Product collection">
+              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-1" role="tablist" aria-label="Product collection">
                   {([
                     ["featured", content.sortLabels.featured],
                     ["newest", content.sortLabels.newest],

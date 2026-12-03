@@ -15,26 +15,36 @@ export async function Footer() {
   const { brand, footer } = content;
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-[#030505]">
-      <div className="primezora-grid pointer-events-none absolute inset-0 opacity-[0.04]" />
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-28 bg-[linear-gradient(135deg,rgba(249,115,22,0.22),transparent_42%)] [clip-path:polygon(0_0,100%_0,0_100%)] sm:w-40" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-36 bg-[linear-gradient(315deg,rgba(249,115,22,0.2),transparent_48%)] [clip-path:polygon(100%_0,100%_100%,0_100%)] sm:w-56" />
-
+    <footer className="relative isolate overflow-hidden border-t border-orange-500/20 bg-[#070909]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(249,115,22,0.09),transparent_35%)]" />
       <div className="container-primezora relative">
-        <div className="grid items-start gap-7 py-7 sm:grid-cols-2 sm:gap-x-10 md:grid-cols-[1.4fr_0.55fr_0.55fr_1.5fr] md:gap-6 md:py-6 lg:grid-cols-[1.5fr_0.55fr_0.65fr_1.45fr] lg:gap-10 lg:py-7">
-          <div className="min-w-0">
-            <Link href="/" className="inline-flex items-center">
-              <span className="relative block h-8 w-32 overflow-hidden">
+        <div className="grid grid-cols-2 items-start gap-x-6 gap-y-8 py-8 sm:gap-x-10 sm:gap-y-9 sm:py-10 md:grid-cols-[1.25fr_0.75fr_0.85fr_1.35fr] md:gap-8 lg:gap-12 lg:py-12">
+          <div className="col-span-2 min-w-0 border-b border-white/10 pb-6 md:col-span-1 md:border-0 md:pb-0">
+            <Link href="/" aria-label={brand.name} className="inline-flex items-center">
+              <span className="relative block h-12 w-44 overflow-hidden sm:h-14 sm:w-52">
                 <Image
                   src={brand.logo}
                   alt={brand.logoAlt}
-                  width={128}
-                  height={128}
+                  width={240}
+                  height={240}
                   unoptimized
-                  className="absolute left-0 top-[-44px] h-32 w-32 max-w-none object-contain"
+                  className="absolute left-0 top-[-66px] h-[190px] w-[190px] max-w-none object-contain sm:top-[-72px] sm:h-[210px] sm:w-[210px]"
                 />
               </span>
             </Link>
+            <p className="mt-2 max-w-xs text-xs leading-5 text-white/55">
+              {brand.description}
+            </p>
+            <div className="mt-4 flex items-center gap-2">
+              {footer.socials.map((social) => (
+                <SocialLink
+                  key={social.label}
+                  label={social.label}
+                  href={social.href}
+                  icon={social.icon}
+                />
+              ))}
+            </div>
           </div>
 
           <FooterColumn
@@ -46,42 +56,32 @@ export async function Footer() {
             links={footer.helpLinks.filter(({ label }) => !isRemovedNavigationLink(label))}
           />
 
-          <div className="min-w-0">
+          <div className="col-span-2 min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-4 sm:p-5 md:col-span-1 md:rounded-none md:border-0 md:bg-transparent md:p-0">
             <FooterHeading>{footer.updatesTitle}</FooterHeading>
-            <p className="mt-2 max-w-64 text-[10px] leading-4 text-white/55">
+            <p className="mt-2 max-w-64 text-xs leading-5 text-white/55">
               {footer.updatesDescription}
             </p>
-            <div className="mt-3 flex h-8 max-w-64 items-center border border-white/15 bg-white/2.5 pl-3 pr-1">
+            <div className="mt-4 flex h-11 max-w-md items-center rounded-lg border border-white/15 bg-black/30 pl-3 pr-1.5 transition focus-within:border-orange-500/60">
               <input
                 type="email"
                 aria-label={footer.updatesEmailPlaceholder}
                 placeholder={footer.updatesEmailPlaceholder}
-                className="min-w-0 flex-1 bg-transparent text-[10px] text-white/90 outline-none placeholder:text-white/45"
+                className="min-w-0 flex-1 bg-transparent text-sm text-white/90 outline-none placeholder:text-white/40"
               />
               <button
                 type="button"
                 aria-label={footer.subscribeLabel}
-                className="flex h-6 w-7 shrink-0 items-center justify-center rounded bg-orange-500 text-[#090909] transition hover:bg-orange-400"
+                className="flex h-8 w-9 shrink-0 items-center justify-center rounded-md bg-orange-500 text-[#090909] transition hover:bg-orange-400"
               >
-                <ArrowRight size={13} />
+                <ArrowRight size={16} />
               </button>
-            </div>
-            <div className="mt-2 flex items-center gap-1">
-              {footer.socials.map((social) => (
-                <SocialLink
-                  key={social.label}
-                  label={social.label}
-                  href={social.href}
-                  icon={social.icon}
-                />
-              ))}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-white/10 py-3 text-[9px] text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-white/10 py-4 text-[11px] leading-5 text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <p>{footer.copyright}</p>
-          <p>{footer.tagline}</p>
+          <p className="text-orange-400/80">{footer.tagline}</p>
         </div>
       </div>
     </footer>
@@ -95,7 +95,7 @@ function isRemovedNavigationLink(label: string): boolean {
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="font-display text-[9px] font-semibold text-white/85">
+    <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white/85">
       {children}
     </h2>
   );
@@ -111,12 +111,12 @@ function FooterColumn({
   return (
     <div className="min-w-0">
       <FooterHeading>{title}</FooterHeading>
-      <ul className="mt-2 space-y-1">
+      <ul className="mt-4 space-y-2.5">
         {links.map(({ label, href }) => (
           <li key={`${label}-${href}`}>
             <Link
               href={href}
-              className="text-[10px] leading-4 text-white/55 transition hover:text-orange-400"
+              className="block text-xs leading-5 text-white/55 transition-colors hover:text-orange-400"
             >
               {label}
             </Link>
@@ -155,7 +155,7 @@ function SocialLink({
       title={label}
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noreferrer" : undefined}
-      className="flex h-6 w-6 items-center justify-center rounded text-white/65 transition hover:bg-orange-500/10 hover:text-orange-400"
+      className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.025] text-white/65 transition hover:border-orange-500/30 hover:bg-orange-500/10 hover:text-orange-400"
     >
       {iconElement}
     </a>

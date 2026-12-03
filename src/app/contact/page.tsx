@@ -162,6 +162,7 @@ export default async function ContactPage() {
                 alt="Gaming headset"
                 width={640}
                 height={640}
+                unoptimized
                 className="absolute inset-0 h-full w-full object-cover opacity-55"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#030505] via-[#030505]/20 to-[#030505]/10" />

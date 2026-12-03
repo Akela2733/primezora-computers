@@ -4,12 +4,15 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, ChevronRight, Search } from "lucide-react";
+import {
+  DEMO_STORAGE_KEY,
+  type DemoOrder,
+} from "@/lib/demo-store";
 
 type TrackedOrder = {
   orderNumber: string;
   status: string;
   createdAt: string;
-  deliveryMethod: string;
   paymentMethod: string;
   subtotal: number;
   deliveryFee: number;
@@ -26,6 +29,30 @@ type TrackedOrder = {
     createdAt: string;
   }[];
 };
+
+function isDemoOrder(value: unknown): value is DemoOrder {
+  if (!value || typeof value !== "object") return false;
+  return (
+    "id" in value &&
+    typeof value.id === "string" &&
+    "orderNumber" in value &&
+    typeof value.orderNumber === "string" &&
+    "customerName" in value &&
+    typeof value.customerName === "string" &&
+    "customerEmail" in value &&
+    typeof value.customerEmail === "string" &&
+    "total" in value &&
+    typeof value.total === "number" &&
+    "paymentMethod" in value &&
+    typeof value.paymentMethod === "string" &&
+    "paymentStatus" in value &&
+    typeof value.paymentStatus === "string" &&
+    "status" in value &&
+    typeof value.status === "string" &&
+    "createdAt" in value &&
+    typeof value.createdAt === "string"
+  );
+}
 
 const progressSteps = [
   { status: "PENDING", title: "Order Placed" },
@@ -67,25 +94,41 @@ export default function TrackOrderPage() {
     setOrder(null);
 
     try {
-      const response = await fetch("/api/orders/track", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-        body: JSON.stringify({ orderNumber, email }),
-      });
-      const data = (await response.json()) as {
-        order?: TrackedOrder;
-        error?: string;
-      };
-
-      if (!response.ok || !data.order) {
-        setError(data.error ?? "Unable to find this order.");
+      const saved = window.localStorage.getItem(DEMO_STORAGE_KEY);
+      const parsed: unknown = saved ? JSON.parse(saved) : null;
+      const storedOrders =
+        parsed &&
+        typeof parsed === "object" &&
+        "orders" in parsed &&
+        Array.isArray(parsed.orders)
+          ? parsed.orders.filter(isDemoOrder)
+          : [];
+      const match = storedOrders.find(
+        (item) =>
+          !["demo-order-1001", "demo-order-1002", "demo-order-1003"].includes(
+            item.id
+          ) &&
+          item.orderNumber.toLowerCase() === orderNumber.trim().toLowerCase() &&
+          item.customerEmail.toLowerCase() === email.trim().toLowerCase()
+      );
+      if (!match) {
+        setError("No order matched those details. Please check and try again.");
         return;
       }
-
-      setOrder(data.order);
-    } catch {
-      setError("Order tracking is temporarily unavailable. Please try again.");
+      setOrder({
+        orderNumber: match.orderNumber,
+        status: match.status,
+        createdAt: match.createdAt,
+        paymentMethod: match.paymentMethod,
+        subtotal: match.total,
+        deliveryFee: 0,
+        total: match.total,
+        items: [],
+        statusHistory: [],
+      });
+    } catch (error) {
+      console.error("Could not read saved order information:", error);
+      setError("Browser storage could not be read.");
     } finally {
       setLoading(false);
     }
@@ -107,7 +150,7 @@ export default function TrackOrderPage() {
             Track Your Order
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-xs leading-6 text-white/45 sm:text-sm">
-            Enter your order number and the email address used at checkout.
+            Enter your order number and checkout email to view your order details.
           </p>
         </div>
       </section>
@@ -278,7 +321,6 @@ export default function TrackOrderPage() {
                   </div>
                 </dl>
                 <p className="mt-4 text-[9px] capitalize text-white/40">
-                  {order.deliveryMethod} ·{" "}
                   {order.paymentMethod === "cod"
                     ? "Cash on Delivery"
                     : order.paymentMethod === "bank"

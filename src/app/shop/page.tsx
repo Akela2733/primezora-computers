@@ -1,50 +1,24 @@
-import { prisma } from "@/lib/prisma";
 import { getCatalogCategories, normalizeCategorySlug } from "@/lib/categories";
-import { toProductView } from "@/lib/product-view";
-import { addCustomerReviewSummaries } from "@/lib/product-review-summary";
 import { getStorefrontContent } from "@/lib/storefront-content";
+import { DEMO_PRODUCTS_SEED } from "@/lib/demo-store";
 
 import ShopClient from "./ShopClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function ShopPage() {
-  const [productRecords, categories, brands, content] = await Promise.all([
-    prisma.product.findMany({
-      where: {
-        NOT: {
-          slug: { startsWith: "test-only-" },
-        },
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    }),
+  const [categories, content] = await Promise.all([
     getCatalogCategories(),
-    prisma.product.findMany({
-      where: {
-        NOT: {
-          slug: { startsWith: "test-only-" },
-        },
-      },
-      distinct: ["brand"],
-      select: {
-        brand: true,
-      },
-      orderBy: {
-        brand: "asc",
-      },
-    }),
     getStorefrontContent(),
   ]);
-
-  if (!content) {
-    throw new Error("Storefront content is missing from the database.");
-  }
+  const productRecords = [...DEMO_PRODUCTS_SEED].sort((a, b) =>
+    (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
+  );
+  const brands = [...new Set(productRecords.map(({ brand }) => brand))].sort();
 
   return (
     <ShopClient
-      products={(await addCustomerReviewSummaries(productRecords)).map(toProductView)}
+      products={productRecords}
       categories={categories.map((category) => ({
         id: category.id,
         name: category.name,
@@ -57,7 +31,7 @@ export default async function ShopPage() {
           )
         ).length,
       }))}
-      brands={brands.map((item) => item.brand)}
+      brands={brands}
       content={content.shop}
       hero={content.home.hero}
       categoryContent={content.home.categories}

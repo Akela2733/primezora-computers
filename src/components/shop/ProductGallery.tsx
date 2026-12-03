@@ -30,14 +30,18 @@ export default function ProductGallery({
   return (
     <div className="space-y-4">
       {/* Main Image */}
-      <div className="relative aspect-square overflow-hidden border border-white/[0.07] bg-[#030505]">
+      <div
+        data-motion-reveal="gallery"
+        className="product-gallery-frame relative aspect-square overflow-hidden border border-white/[0.07] bg-[#030505]"
+      >
         {activeImage ? (
           <Image
+            key={activeImage}
             src={activeImage}
             alt={productName}
             fill
             priority
-            className="object-contain p-8"
+            className="product-gallery-image object-contain p-8"
             sizes="(max-width: 1024px) 100vw, 50vw"
           />
         ) : (

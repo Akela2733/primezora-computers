@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Star } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -21,13 +20,7 @@ type ProductReviewsProps = {
   onSummaryChange: (rating: number, reviewCount: number) => void;
 };
 
-type ReviewSummaryResponse = {
-  reviews: ProductReviewView[];
-  ownReview: { rating: number; content: string } | null;
-  rating: number;
-  reviewCount: number;
-  authenticated: boolean;
-};
+const DEMO_REVIEWS_KEY = "primezora-demo-product-reviews";
 
 export default function ProductReviews({
   slug,
@@ -40,7 +33,6 @@ export default function ProductReviews({
   const [rating, setRating] = useState(0);
   const [content, setContent] = useState("");
   const [hasOwnReview, setHasOwnReview] = useState(false);
-  const [authenticated, setAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
@@ -51,55 +43,31 @@ export default function ProductReviews({
 
   useEffect(() => {
     let active = true;
-
-    async function loadReviews() {
+    const timeout = window.setTimeout(() => {
       try {
-        const response = await fetch(
-          `/api/products/${encodeURIComponent(slug)}/reviews`,
-          { cache: "no-store" }
-        );
-        const result = (await response.json()) as
-          | ReviewSummaryResponse
-          | { error?: string };
-
-        if (!response.ok) {
-          throw new Error(
-            "error" in result && result.error
-              ? result.error
-              : "Unable to load product reviews."
-          );
+        const saved = window.localStorage.getItem(DEMO_REVIEWS_KEY);
+        if (saved) {
+          const parsed: unknown = JSON.parse(saved);
+          if (parsed && typeof parsed === "object" && slug in parsed) {
+            const localReviews = (parsed as Record<string, ProductReviewView[]>)[slug];
+            if (Array.isArray(localReviews) && active) {
+              setReviews([...localReviews, ...initialReviews].slice(0, 50));
+            }
+          }
         }
-
-        if (!active || !("reviews" in result)) return;
-        setReviews(result.reviews);
-        setSummary({
-          rating: result.rating,
-          reviewCount: result.reviewCount,
-        });
-        setAuthenticated(result.authenticated);
-        if (result.ownReview) {
-          setHasOwnReview(true);
-          setRating(result.ownReview.rating);
-          setContent(result.ownReview.content);
-        }
-        onSummaryChange(result.rating, result.reviewCount);
       } catch (loadError) {
-        if (!active) return;
-        setError(
-          loadError instanceof Error
-            ? loadError.message
-            : "Unable to load product reviews."
-        );
+        console.error("Could not load saved product reviews:", loadError);
+        if (active) setError("Saved reviews could not be loaded.");
       } finally {
         if (active) setIsLoading(false);
       }
-    }
+    }, 0);
 
-    void loadReviews();
     return () => {
       active = false;
+      window.clearTimeout(timeout);
     };
-  }, [onSummaryChange, slug]);
+  }, [initialReviews, slug]);
 
   async function submitReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,47 +75,32 @@ export default function ProductReviews({
     setIsSaving(true);
 
     try {
-      const response = await fetch(
-        `/api/products/${encodeURIComponent(slug)}/reviews`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rating, content }),
-        }
+      const review: ProductReviewView = {
+        id: `demo-review-${Date.now()}`,
+        rating,
+        content: content.trim(),
+        customerName: "You",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      const saved = window.localStorage.getItem(DEMO_REVIEWS_KEY);
+      const parsed: unknown = saved ? JSON.parse(saved) : {};
+      const bySlug =
+        parsed && typeof parsed === "object"
+          ? (parsed as Record<string, ProductReviewView[]>)
+          : {};
+      const productReviews = [review, ...(Array.isArray(bySlug[slug]) ? bySlug[slug] : [])].slice(0, 50);
+      window.localStorage.setItem(
+        DEMO_REVIEWS_KEY,
+        JSON.stringify({ ...bySlug, [slug]: productReviews })
       );
-      const result = (await response.json()) as
-        | {
-            review: ProductReviewView;
-            rating: number;
-            reviewCount: number;
-          }
-        | { error?: string };
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          setAuthenticated(false);
-        }
-        throw new Error(
-          "error" in result && result.error
-            ? result.error
-            : "Unable to save your review."
-        );
-      }
-      if (!("review" in result)) {
-        throw new Error("Unable to save your review.");
-      }
-
-      setReviews((current) => [
-        result.review,
-        ...current.filter((review) => review.id !== result.review.id),
-      ].slice(0, 50));
+      setReviews((current) => [review, ...current].slice(0, 50));
       setHasOwnReview(true);
-      setAuthenticated(true);
       setSummary({
-        rating: result.rating,
-        reviewCount: result.reviewCount,
+        rating,
+        reviewCount: productReviews.length,
       });
-      onSummaryChange(result.rating, result.reviewCount);
+      onSummaryChange(rating, productReviews.length);
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -211,18 +164,9 @@ export default function ProductReviews({
             <h3 className="text-sm font-semibold text-white/85">
               {hasOwnReview ? "Update your review" : "Write a review"}
             </h3>
-            {!authenticated && !isLoading && (
-              <p className="mt-2 text-xs leading-5 text-white/45">
-                Please{" "}
-                <Link
-                  href={`/login?next=${encodeURIComponent(`/products/${slug}#customer-reviews`)}`}
-                  className="text-amber-500 underline underline-offset-4 hover:text-amber-400"
-                >
-                  sign in
-                </Link>{" "}
-                to leave a review.
-              </p>
-            )}
+            <p className="mt-2 text-xs leading-5 text-white/45">
+              Your review is saved in this browser.
+            </p>
 
             <fieldset className="mt-5">
               <legend className="text-xs font-medium text-white/60">
@@ -275,17 +219,6 @@ export default function ProductReviews({
             {error && (
               <p role="alert" className="mt-3 text-xs leading-5 text-red-300">
                 {error}
-                {!authenticated && (
-                  <>
-                    {" "}
-                    <Link
-                      href={`/login?next=${encodeURIComponent(`/products/${slug}#customer-reviews`)}`}
-                      className="underline underline-offset-2"
-                    >
-                      Sign in
-                    </Link>
-                  </>
-                )}
               </p>
             )}
             <button

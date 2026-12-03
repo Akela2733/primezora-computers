@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
 import { normalizeCategorySlug } from "@/lib/category-normalization";
+import { DEMO_STATE } from "@/lib/demo-store";
 
 export { normalizeCategorySlug } from "@/lib/category-normalization";
 
@@ -12,50 +12,25 @@ export type CatalogCategory = {
 };
 
 export async function getCatalogCategories(): Promise<CatalogCategory[]> {
-  const [categoryRecords, productCategories] = await Promise.all([
-    prisma.category.findMany({
-      orderBy: {
-        name: "asc",
-      },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        image: true,
-        isActive: true,
-      },
-    }),
-    prisma.product.findMany({
-      distinct: ["category"],
-      select: {
-        category: true,
-      },
-      orderBy: {
-        category: "asc",
-      },
-    }),
-  ]);
-
-  const categories: CatalogCategory[] = categoryRecords
+  const categories: CatalogCategory[] = DEMO_STATE.categories
     .filter((category) => category.isActive)
-    .map((category) => ({
+    .map((category) => {
+      const categoryKeys = new Set([
+        normalizeCategorySlug(category.name),
+        normalizeCategorySlug(category.slug),
+      ]);
+      return {
       id: category.id,
       name: category.name,
       slug: category.slug,
       image: category.image,
-      productCategories: [],
-    }));
-
-  for (const catalogCategory of categories) {
-    const categoryKeys = new Set([
-      normalizeCategorySlug(catalogCategory.name),
-      normalizeCategorySlug(catalogCategory.slug),
-    ]);
-
-    catalogCategory.productCategories = productCategories
-      .map(({ category }) => category)
-      .filter((category) => categoryKeys.has(normalizeCategorySlug(category)));
-  }
+        productCategories: DEMO_STATE.products
+          .map(({ category: productCategory }) => productCategory)
+          .filter((productCategory) =>
+            categoryKeys.has(normalizeCategorySlug(productCategory))
+          ),
+      };
+    });
 
   return categories.sort((a, b) => a.name.localeCompare(b.name));
 }

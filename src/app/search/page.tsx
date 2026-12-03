@@ -1,22 +1,26 @@
 import Link from "next/link";
 import { Search, X, ArrowLeft } from "lucide-react";
 
-import { prisma } from "@/lib/prisma";
-import { toProductView } from "@/lib/product-view";
-import { addCustomerReviewSummaries } from "@/lib/product-review-summary";
 import { getStorefrontContent } from "@/lib/storefront-content";
+import { DEMO_PRODUCTS_SEED } from "@/lib/demo-store";
 import { ProductCard } from "@/components/shop/ProductCard";
+import {
+  ProductSearchInput,
+  type SearchSuggestion,
+} from "@/components/search/ProductSearchInput";
 import type { Product } from "@/types/product";
 import type { StorefrontContent } from "@/lib/storefront-content";
 
 function SearchPageContent({
   query,
   results,
+  products,
   popularSearches,
   content,
 }: {
   query: string;
   results: Product[];
+  products: SearchSuggestion[];
   popularSearches: string[];
   content: StorefrontContent["search"];
 }) {
@@ -51,13 +55,13 @@ function SearchPageContent({
                 className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-amber-600"
               />
 
-              <input
-                type="search"
-                name="q"
-                defaultValue={query}
-                autoFocus
+              <ProductSearchInput
+                key={query}
+                products={products}
                 placeholder={content.inputPlaceholder}
-                className="h-14 w-full border border-white/10 bg-white/[0.045] pl-12 pr-28 text-sm text-white/90 outline-none transition placeholder:text-white/25 focus:border-amber-600/50 focus:bg-white/[0.06]"
+                initialValue={query}
+                autoFocus
+                inputClassName="h-14 w-full border border-white/10 bg-white/[0.045] pl-12 pr-28 text-sm text-white/90 outline-none transition placeholder:text-white/25 focus:border-amber-600/50 focus:bg-white/[0.06]"
               />
 
               <button
@@ -195,42 +199,19 @@ export default async function SearchPage({
       ? params.q.trim()
       : "";
 
-  const [productRecords, brandRecords, categoryRecords, content] =
-    await Promise.all([
-      query
-        ? prisma.product.findMany({
-            where: {
-              OR: [
-                { name: { contains: query, mode: "insensitive" } },
-                { brand: { contains: query, mode: "insensitive" } },
-                { category: { contains: query, mode: "insensitive" } },
-                { slug: { contains: query, mode: "insensitive" } },
-              ],
-            },
-            orderBy: { createdAt: "desc" },
-          })
-        : Promise.resolve([]),
-      prisma.product.findMany({
-        distinct: ["brand"],
-        select: { brand: true },
-        orderBy: { brand: "asc" },
-      }),
-      prisma.product.findMany({
-        distinct: ["category"],
-        select: { category: true },
-        orderBy: { category: "asc" },
-      }),
-      getStorefrontContent(),
-    ]);
-
-  if (!content) {
-    throw new Error("Storefront content is missing from the database.");
-  }
+  const content = await getStorefrontContent();
+  const productRecords = query
+    ? DEMO_PRODUCTS_SEED.filter((product) =>
+        `${product.name} ${product.brand} ${product.category} ${product.slug}`
+          .toLowerCase()
+          .includes(query.toLowerCase())
+      )
+    : [];
   const popularSearches = Array.from(
     new Set(
       [
-        ...categoryRecords.map(({ category }) => category),
-        ...brandRecords.map(({ brand }) => brand),
+        ...DEMO_PRODUCTS_SEED.map(({ category }) => category),
+        ...DEMO_PRODUCTS_SEED.map(({ brand }) => brand),
       ]
         .map((value) => value.trim())
         .filter(Boolean)
@@ -240,7 +221,17 @@ export default async function SearchPage({
   return (
     <SearchPageContent
       query={query}
-      results={(await addCustomerReviewSummaries(productRecords)).map(toProductView)}
+      results={productRecords}
+      products={DEMO_PRODUCTS_SEED.map(
+        ({ id, name, slug, brand, category, price }) => ({
+          id,
+          name,
+          slug,
+          brand,
+          category,
+          price,
+        })
+      )}
       popularSearches={popularSearches}
       content={content.search}
     />

@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import localFont from "next/font/local";
-import { connection } from "next/server";
 import { Footer } from "@/components/layout/Footer";
+import { StorefrontChrome } from "@/components/layout/StorefrontChrome";
 import { PointerTilt, ScrollMotion } from "@/components/animations/ScrollMotion";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { getCatalogCategories } from "@/lib/categories";
 import { getStorefrontContent } from "@/lib/storefront-content";
+import { DEMO_PRODUCTS_SEED } from "@/lib/demo-store";
 
 
 import "./globals.css";
 
 import { Header } from "@/components/layout/Header";
-import { CUSTOMER_SESSION_COOKIE } from "@/lib/customer-session";
 
 const bodyFont = localFont({
   src: "./fonts/inter-latin.woff2",
@@ -45,34 +44,47 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  await connection();
-  const [categories, content, cookieStore] = await Promise.all([
+  const [categories, content] = await Promise.all([
     getCatalogCategories(),
     getStorefrontContent(),
-    cookies(),
   ]);
 
   return (
-    <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
+    <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`} suppressHydrationWarning>
 
       <body>
         <ScrollMotion />
         <PointerTilt />
         <CartProvider>
           <WishlistProvider>
-            <Header
-              brand={content?.brand ?? null}
-              navigation={content?.navigation ?? null}
-              searchPlaceholder={content?.search.inputPlaceholder ?? ""}
-              hasCustomerSession={cookieStore.has(CUSTOMER_SESSION_COOKIE)}
-              categories={categories.map(({ id, name, slug }) => ({
-                id,
-                name,
-                slug,
-              }))}
-            />
-            {children}
-            <Footer />
+            <StorefrontChrome
+              header={
+                <Header
+                  brand={content?.brand ?? null}
+                  navigation={content?.navigation ?? null}
+                  searchPlaceholder={content?.search.inputPlaceholder ?? ""}
+                  hasCustomerSession={false}
+                  categories={categories.map(({ id, name, slug }) => ({
+                    id,
+                    name,
+                    slug,
+                  }))}
+                  searchProducts={DEMO_PRODUCTS_SEED.map(
+                    ({ id, name, slug, brand, category, price }) => ({
+                      id,
+                      name,
+                      slug,
+                      brand,
+                      category,
+                      price,
+                    })
+                  )}
+                />
+              }
+              footer={<Footer />}
+            >
+              {children}
+            </StorefrontChrome>
           </WishlistProvider>
         </CartProvider>
       </body>

@@ -5,10 +5,8 @@ import {
   getCatalogCategories,
   normalizeCategorySlug,
 } from "@/lib/categories";
-import { prisma } from "@/lib/prisma";
-import { toProductView } from "@/lib/product-view";
-import { addCustomerReviewSummaries } from "@/lib/product-review-summary";
 import { getStorefrontContent } from "@/lib/storefront-content";
+import { DEMO_PRODUCTS_SEED } from "@/lib/demo-store";
 import { ProductCard } from "@/components/shop/ProductCard";
 
 export const dynamic = "force-dynamic";
@@ -28,24 +26,16 @@ export default async function CategoryPage({
     (item) => normalizeCategorySlug(item.slug) === normalizedSlug
   );
 
-  if (!category || !content) {
+  if (!category) {
     notFound();
   }
   const copy = content.categoryPage;
 
-  const productRecords = await prisma.product.findMany({
-    where: {
-      category: {
-        in: category.productCategories,
-      },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  const categoryProducts = (
-    await addCustomerReviewSummaries(productRecords)
-  ).map(toProductView);
+  const categoryProducts = DEMO_PRODUCTS_SEED.filter((product) =>
+    category.productCategories.includes(
+      normalizeCategorySlug(product.category)
+    )
+  );
 
   return (
     <main className="min-h-screen bg-[#030505] px-4 py-12 text-white/90 sm:px-6 lg:px-8">
